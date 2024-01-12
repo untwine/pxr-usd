@@ -21,7 +21,7 @@
 // KIND, either express or implied. See the Apache License for the specific
 // language governing permissions and limitations under the Apache License.
 //
-#include "pxr/usd/usdContrived/emptyMultipleApplyAPI.h"
+#include "pxr/usd/usdContrived/publicMultipleApplyAPI.h"
 #include "pxr/usd/usd/schemaBase.h"
 
 #include "pxr/usd/sdf/primSpec.h"
@@ -49,63 +49,90 @@ namespace {
 // fwd decl.
 WRAP_CUSTOM;
 
+        
+static UsdAttribute
+_CreateTestAttrOneAttr(UsdContrivedPublicMultipleApplyAPI &self,
+                                      object defaultVal, bool writeSparsely) {
+    return self.CreateTestAttrOneAttr(
+        UsdPythonToSdfType(defaultVal, SdfValueTypeNames->Int), writeSparsely);
+}
+        
+static UsdAttribute
+_CreateTestAttrTwoAttr(UsdContrivedPublicMultipleApplyAPI &self,
+                                      object defaultVal, bool writeSparsely) {
+    return self.CreateTestAttrTwoAttr(
+        UsdPythonToSdfType(defaultVal, SdfValueTypeNames->Double), writeSparsely);
+}
+        
+static UsdAttribute
+_CreatePublicAPIAttr(UsdContrivedPublicMultipleApplyAPI &self,
+                                      object defaultVal, bool writeSparsely) {
+    return self.CreatePublicAPIAttr(
+        UsdPythonToSdfType(defaultVal, SdfValueTypeNames->Opaque), writeSparsely);
+}
+
+static bool _WrapIsPublicMultipleApplyAPIPath(const SdfPath &path) {
+    TfToken collectionName;
+    return UsdContrivedPublicMultipleApplyAPI::IsPublicMultipleApplyAPIPath(
+        path, &collectionName);
+}
 
 static std::string
-_Repr(const UsdContrivedEmptyMultipleApplyAPI &self)
+_Repr(const UsdContrivedPublicMultipleApplyAPI &self)
 {
     std::string primRepr = TfPyRepr(self.GetPrim());
-    std::string instanceName = self.GetName();
+    std::string instanceName = TfPyRepr(self.GetName());
     return TfStringPrintf(
-        "UsdContrived.EmptyMultipleApplyAPI(%s, '%s')",
+        "UsdContrived.PublicMultipleApplyAPI(%s, '%s')",
         primRepr.c_str(), instanceName.c_str());
 }
 
-struct UsdContrivedEmptyMultipleApplyAPI_CanApplyResult : 
+struct UsdContrivedPublicMultipleApplyAPI_CanApplyResult : 
     public TfPyAnnotatedBoolResult<std::string>
 {
-    UsdContrivedEmptyMultipleApplyAPI_CanApplyResult(bool val, std::string const &msg) :
+    UsdContrivedPublicMultipleApplyAPI_CanApplyResult(bool val, std::string const &msg) :
         TfPyAnnotatedBoolResult<std::string>(val, msg) {}
 };
 
-static UsdContrivedEmptyMultipleApplyAPI_CanApplyResult
+static UsdContrivedPublicMultipleApplyAPI_CanApplyResult
 _WrapCanApply(const UsdPrim& prim, const TfToken& name)
 {
     std::string whyNot;
-    bool result = UsdContrivedEmptyMultipleApplyAPI::CanApply(prim, name, &whyNot);
-    return UsdContrivedEmptyMultipleApplyAPI_CanApplyResult(result, whyNot);
+    bool result = UsdContrivedPublicMultipleApplyAPI::CanApply(prim, name, &whyNot);
+    return UsdContrivedPublicMultipleApplyAPI_CanApplyResult(result, whyNot);
 }
 
 } // anonymous namespace
 
-void wrapUsdContrivedEmptyMultipleApplyAPI()
+void wrapUsdContrivedPublicMultipleApplyAPI()
 {
-    typedef UsdContrivedEmptyMultipleApplyAPI This;
+    typedef UsdContrivedPublicMultipleApplyAPI This;
 
-    UsdContrivedEmptyMultipleApplyAPI_CanApplyResult::Wrap<UsdContrivedEmptyMultipleApplyAPI_CanApplyResult>(
+    UsdContrivedPublicMultipleApplyAPI_CanApplyResult::Wrap<UsdContrivedPublicMultipleApplyAPI_CanApplyResult>(
         "_CanApplyResult", "whyNot");
 
     class_<This, bases<UsdAPISchemaBase> >
-        cls("EmptyMultipleApplyAPI");
+        cls("PublicMultipleApplyAPI");
 
     cls
-        .def(init<UsdPrim, TfToken>())
-        .def(init<UsdSchemaBase const&, TfToken>())
+        .def(init<UsdPrim, TfToken>((arg("prim"), arg("name"))))
+        .def(init<UsdSchemaBase const&, TfToken>((arg("schemaObj"), arg("name"))))
         .def(TfTypePythonClass())
 
         .def("Get",
-            (UsdContrivedEmptyMultipleApplyAPI(*)(const UsdStagePtr &stage, 
+            (UsdContrivedPublicMultipleApplyAPI(*)(const UsdStagePtr &stage, 
                                        const SdfPath &path))
                &This::Get,
             (arg("stage"), arg("path")))
         .def("Get",
-            (UsdContrivedEmptyMultipleApplyAPI(*)(const UsdPrim &prim,
+            (UsdContrivedPublicMultipleApplyAPI(*)(const UsdPrim &prim,
                                        const TfToken &name))
                &This::Get,
             (arg("prim"), arg("name")))
         .staticmethod("Get")
 
         .def("GetAll",
-            (std::vector<UsdContrivedEmptyMultipleApplyAPI>(*)(const UsdPrim &prim))
+            (std::vector<UsdContrivedPublicMultipleApplyAPI>(*)(const UsdPrim &prim))
                 &This::GetAll,
             arg("prim"),
             return_value_policy<TfPySequenceToList>())
@@ -135,7 +162,30 @@ void wrapUsdContrivedEmptyMultipleApplyAPI()
 
         .def(!self)
 
+        
+        .def("GetTestAttrOneAttr",
+             &This::GetTestAttrOneAttr)
+        .def("CreateTestAttrOneAttr",
+             &_CreateTestAttrOneAttr,
+             (arg("defaultValue")=object(),
+              arg("writeSparsely")=false))
+        
+        .def("GetTestAttrTwoAttr",
+             &This::GetTestAttrTwoAttr)
+        .def("CreateTestAttrTwoAttr",
+             &_CreateTestAttrTwoAttr,
+             (arg("defaultValue")=object(),
+              arg("writeSparsely")=false))
+        
+        .def("GetPublicAPIAttr",
+             &This::GetPublicAPIAttr)
+        .def("CreatePublicAPIAttr",
+             &_CreatePublicAPIAttr,
+             (arg("defaultValue")=object(),
+              arg("writeSparsely")=false))
 
+        .def("IsPublicMultipleApplyAPIPath", _WrapIsPublicMultipleApplyAPIPath)
+            .staticmethod("IsPublicMultipleApplyAPIPath")
         .def("__repr__", ::_Repr)
     ;
 
